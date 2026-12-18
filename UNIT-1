@@ -1,0 +1,119 @@
+1.1 Menu-Driven Number Theory & Pattern Suite
+# Name: YOUR NAME | Roll No: YOUR ROLL NO | Unit: 1 | Q: 1.1
+import math
+
+while True:
+    print("\\n1.Prime factors/check  2.Armstrong/palindrome")
+    print("3.GCD/LCM  4.Numeric pyramid  5.Future option  0.Exit")
+    try:
+        choice = int(input("Choose: "))  # explicit type casting
+    except ValueError:
+        print("Enter a valid integer.")
+        continue
+
+    if choice == 0:
+        print("Goodbye!")
+        break
+    elif choice == 1:
+        try:
+            n = int(input("Enter a positive integer: "))
+            if n < 1:
+                raise ValueError
+        except ValueError:
+            print("Invalid positive integer.")
+            continue
+        original, factors, d = n, [], 2
+        while d * d <= n:
+            while n % d == 0:
+                factors.append(d)
+                n //= d
+            d += 1
+        if n > 1:
+            factors.append(n)
+        print("Prime factors:", factors if factors else "None (number is 1)")
+        print(original, "is prime." if len(factors) == 1 and factors[0] == original else "is not prime.")
+    elif choice == 2:
+        n = input("Enter a non-negative integer: ").strip()
+        if not n.isdigit():
+            print("Invalid number.")
+            continue
+        value = int(n)
+        digits = [int(x) for x in n]
+        power = len(digits)
+        print("Armstrong:", sum(x ** power for x in digits) == value)
+        print("Palindrome:", n == n[::-1])
+    elif choice == 3:
+        try:
+            a = int(input("First integer: "))
+            b = int(input("Second integer: "))
+        except ValueError:
+            print("Invalid input.")
+            continue
+        gcd = math.gcd(a, b)
+        lcm = abs(a * b) // gcd if gcd else 0
+        print("GCD =", gcd, "LCM =", lcm)
+    elif choice == 4:
+        rows = int(input("Number of rows (1-9): "))
+        if not 1 <= rows <= 9:
+            print("Rows must be between 1 and 9.")
+            continue
+        for i in range(1, rows + 1):
+            for j in range(1, i + 1):
+                print(j, end=" ")
+            print()
+    elif choice == 5:
+        pass  # placeholder for a future menu option
+    else:
+        print("Invalid choice.")
+        continue
+
+
+
+
+
+
+1.2 Text Forensics & Password Policy Auditor
+# Name: YOUR NAME | Roll No: YOUR ROLL NO | Unit: 1 | Q: 1.2
+import re
+from collections import Counter
+
+paragraph = input("Enter a paragraph: ")
+password = input("Enter candidate password: ")
+
+words = re.findall(r"\\b[\\w']+\\b", paragraph)
+sentences = [s for s in re.split(r"[.!?]+", paragraph) if s.strip()]
+counts = {
+    "Uppercase": sum(c.isupper() for c in paragraph),
+    "Lowercase": sum(c.islower() for c in paragraph),
+    "Digits": sum(c.isdigit() for c in paragraph),
+    "Special symbols": sum(not c.isalnum() and not c.isspace() for c in paragraph),
+    "Spaces": sum(c.isspace() for c in paragraph)
+}
+print("\\n--- TEXT FORENSICS REPORT ---")
+print("Words:", len(words), "| Sentences:", len(sentences))
+print("Characters:", len(paragraph))
+for label, count in counts.items():
+    print(f"{label}: {count}")
+
+pal_words = [w for w in words if len(w) > 1 and w.lower() == w.lower()[::-1]]
+print("Palindrome words:", pal_words)
+print("Reversed words:", [w[::-1] for w in words])
+# Mask email/phone-like sequences while retaining a small visible prefix.
+masked = re.sub(r"[\\w.+-]+@[\\w.-]+\\.[A-Za-z]{2,}",
+                lambda m: m.group(0)[:2] + "***@***", paragraph)
+masked = re.sub(r"\\b\\d{10}\\b", lambda m: m.group(0)[:2] + "******" + m.group(0)[-2:], masked)
+print("Masked preview:", masked[:250])
+
+rules = [
+    len(password) >= 10,
+    any(c.islower() for c in password) and any(c.isupper() for c in password),
+    any(c.isdigit() for c in password),
+    any(not c.isalnum() and not c.isspace() for c in password),
+    not any(c.isspace() for c in password)
+]
+print("\\nPassword rules:")
+for i, passed in enumerate(rules, 1):
+    print(f"Rule {i}: {'PASS' if passed else 'FAIL'}")
+score = sum(rules)
+print(f"Strength score: {score}/5")
+
