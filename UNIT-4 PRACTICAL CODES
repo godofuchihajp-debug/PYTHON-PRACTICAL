@@ -1,0 +1,104 @@
+4.1 Multi-File Log Analyzer & Report Generator :-
+
+# Name: YOUR NAME | Roll No: YOUR ROLL NO | Unit: 4 | Q: 4.1
+from datetime import datetime
+from collections import Counter
+import re
+
+# Generate a sample server log containing at least 20 records.
+levels = ["INFO", "WARNING", "ERROR"]
+messages = [
+    "User login successful", "Database connection established",
+    "Disk space running low", "Failed payment request",
+    "Cache refreshed successfully", "Invalid password attempt"
+]
+with open("server.log", "w", encoding="utf-8") as file:
+    for i in range(24):
+        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        level = levels[i % len(levels)]
+        file.write(f"{timestamp} {level} {messages[i % len(messages)]}\\n")
+
+with open("server.log", "r", encoding="utf-8") as file:
+    lines = file.readlines()
+
+text = "".join(lines)
+severity = {level: sum(1 for line in lines if f" {level} " in line)
+            for level in levels}
+words = re.findall(r"[A-Za-z]+", text.lower())
+top_words = Counter(words).most_common(5)
+
+report = [
+    "SERVER LOG ANALYSIS REPORT",
+    "=" * 32,
+    f"Total lines: {len(lines)}",
+    f"Total words: {len(words)}",
+    f"Total characters: {len(text)}",
+    "",
+    "Severity counts:"
+]
+report.extend(f"{key}: {value}" for key, value in severity.items())
+report.append("\\nTop 5 frequent words:")
+report.extend(f"{word}: {count}" for word, count in top_words)
+
+with open("report.txt", "w", encoding="utf-8") as file:
+    file.write("\\n".join(report))
+
+with open("audit.txt", "a", encoding="utf-8") as file:
+    file.write(f"Analysis executed at {datetime.now().isoformat()}\\n")
+
+print("\\n".join(report))
+print("\\nCreated server.log, report.txt and appended audit.txt")
+
+
+
+
+
+4.3 NumPy Numerical Weather/Sales Matrix Analyzer :-
+
+
+# Name: YOUR NAME | Roll No: YOUR ROLL NO | Unit: 4 | Q: 4.3
+import numpy as np
+
+np.random.seed(42)
+# 30 days x 4 stores/cities = 120 values
+flat = np.random.randint(100, 1000, size=120).astype(float)
+matrix = flat.reshape(30, 4)
+weekly_view = matrix.reshape(3, 10, 4)
+
+# Demonstrate invalid values and replace them with column medians.
+matrix[2, 1] = np.nan
+matrix[15, 3] = np.nan
+column_medians = np.nanmedian(matrix, axis=0)
+bad_rows, bad_cols = np.where(np.isnan(matrix))
+matrix[bad_rows, bad_cols] = column_medians[bad_cols]
+
+print("Matrix shape:", matrix.shape)
+print("Weekly view shape:", weekly_view.shape)
+print("Daily totals (row-wise):", matrix.sum(axis=1))
+print("Store totals (column-wise):", matrix.sum(axis=0))
+print("Daily means:", matrix.mean(axis=1))
+print("Store means:", matrix.mean(axis=0))
+print("Store standard deviations:", matrix.std(axis=0))
+print("Highest-sales store index per day:", matrix.argmax(axis=1))
+
+week_no = int(input("Select week (1-3): "))
+store_no = int(input("Select store (1-4): "))
+if 1 <= week_no <= 3 and 1 <= store_no <= 4:
+    print("Selected week/store values:",
+          weekly_view[week_no - 1, :, store_no - 1])
+else:
+    print("Invalid week or store.")
+
+threshold = np.percentile(matrix, 90)
+outliers = matrix[matrix > threshold]  # boolean indexing
+print("90th percentile:", threshold)
+print("Outliers above 90th percentile:", outliers)
+
+# Broadcasting: each store's values as a percentage of its 30-day total.
+store_totals = matrix.sum(axis=0)
+percentage_share = matrix / store_totals * 100
+print("First 5 rows of percentage share:\\n", np.round(percentage_share[:5], 2))
+
+# Example tax conversion using broadcasting.
+tax_inclusive = matrix * 1.05
+print("First 5 rows after 5% tax:\\n", tax_inclusive[:5])
