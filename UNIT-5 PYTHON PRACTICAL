@@ -1,0 +1,117 @@
+5.1 End-to-End Sales Data Cleaning & Aggregation :-
+
+# Name: YOUR NAME | Roll No: YOUR ROLL NO | Unit: 5 | Q: 5.1
+import pandas as pd
+import numpy as np
+
+data = [
+    [1001, "2026-01-01", "North", "Electronics", "Mouse", 2, 500],
+    [1002, "2026-01-02", "South", "Stationery", "Pen", 10, 20],
+    [1003, "2026-01-03", "East", "Electronics", "Keyboard", 1, 900],
+    [1004, "2026-01-04", "West", "Furniture", "Chair", 2, 2500],
+    [1005, "2026-01-05", "North", "Stationery", "Notebook", 5, 60],
+    [1006, "2026-01-06", "South", "Electronics", "Monitor", 1, 7000],
+    [1007, "2026-01-07", "East", "Furniture", "Desk", 1, 4500],
+    [1008, "2026-01-08", "West", "Stationery", "Marker", 4, 35],
+    [1009, "2026-01-09", "North", "Electronics", "USB", 3, 400],
+    [1010, "2026-01-10", "South", "Furniture", "Shelf", 1, 1800],
+    [1011, "2026-01-11", "East", "Stationery", "File", 6, 45],
+    [1012, "2026-01-12", "West", "Electronics", "Webcam", 2, 1200],
+    [1013, "2026-01-13", "North", "Furniture", "Table", 1, 5500],
+    [1014, "2026-01-14", "South", "Stationery", "Eraser", 8, 10],
+    [1015, "2026-01-15", "East", "Electronics", "Speaker", 2, 1500],
+    [1001, "2026-01-01", "North", "Electronics", "Mouse", 2, 500],
+    [1002, "2026-01-02", "South", "Stationery", "Pen", 10, 20]
+]
+cols = ["Order_ID", "Date", "Region", "Category", "Product", "Units_Sold", "Unit_Price"]
+df = pd.DataFrame(data, columns=cols)
+
+# Add intentional missing values.
+df.loc[3, "Units_Sold"] = np.nan
+df.loc[7, "Region"] = np.nan
+df.loc[12, "Unit_Price"] = np.nan
+
+print("Original data:\\n", df)
+df = df.drop_duplicates().copy()
+df["Units_Sold"] = df["Units_Sold"].fillna(df["Units_Sold"].median())
+df["Region"] = df["Region"].fillna(df["Region"].mode()[0])
+df["Unit_Price"] = df["Unit_Price"].fillna(df["Unit_Price"].median())
+
+# Series arithmetic and index alignment.
+units = df["Units_Sold"]
+prices = df["Unit_Price"]
+df["Total_Sales"] = units.mul(prices, fill_value=0)
+
+print("\\nCleaned data:\\n", df)
+print("\\nloc (first 5 rows):\\n", df.loc[df["Total_Sales"] > 1000, ["Order_ID", "Total_Sales"]])
+print("\\niloc (first 5 rows):\\n", df.iloc[:5, :])
+print("\\nGrouped by Region:\\n",
+      df.groupby("Region")["Total_Sales"].agg(["sum", "mean", "count"]))
+print("\\nGrouped by Category:\\n",
+      df.groupby("Category")["Total_Sales"].agg(["sum", "mean", "count"]))
+print("\\nDescribe:\\n", df.describe(include="all"))
+
+
+
+5.3 Executive Business Analytics Dashboard :-
+
+
+# Name: YOUR NAME | Roll No: YOUR ROLL NO | Unit: 5 | Q: 5.3
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+months = pd.date_range("2026-01-01", periods=12, freq="MS").strftime("%b")
+data = pd.DataFrame({
+    "Month": months,
+    "Revenue": [120, 135, 128, 150, 162, 158, 175, 182, 190, 205, 215, 230],
+    "Expenses": [80, 85, 82, 92, 98, 96, 105, 110, 112, 120, 125, 132],
+    "Ad_Spend": [10, 12, 11, 14, 15, 14, 17, 18, 19, 20, 22, 24]
+})
+data["Profit"] = data["Revenue"] - data["Expenses"]
+category_sales = pd.Series({
+    "Electronics": 520, "Stationery": 180, "Furniture": 340, "Clothing": 260
+})
+np.random.seed(5)
+order_values = np.random.gamma(shape=3, scale=35, size=120)
+
+fig, axes = plt.subplots(2, 2, figsize=(12, 8))
+fig.suptitle("Executive Business Analytics Dashboard", fontsize=16, fontweight="bold")
+
+# 1. Monthly revenue vs expenses.
+axes[0, 0].plot(data["Month"], data["Revenue"], marker="o", label="Revenue")
+axes[0, 0].plot(data["Month"], data["Expenses"], marker="s", label="Expenses")
+axes[0, 0].set_title("Monthly Revenue vs Expenses")
+axes[0, 0].set_ylabel("Amount (thousand Rs.)")
+axes[0, 0].tick_params(axis="x", rotation=45)
+axes[0, 0].legend()
+axes[0, 0].grid(True, alpha=0.3)
+
+# 2. Advertising spend vs profit.
+axes[0, 1].scatter(data["Ad_Spend"], data["Profit"], label="Monthly results")
+axes[0, 1].set_title("Advertising Spend vs Profit")
+axes[0, 1].set_xlabel("Advertising spend (thousand Rs.)")
+axes[0, 1].set_ylabel("Profit (thousand Rs.)")
+axes[0, 1].legend()
+axes[0, 1].grid(True, alpha=0.3)
+
+# 3. Category-wise sales.
+axes[1, 0].bar(category_sales.index, category_sales.values, label="Sales")
+axes[1, 0].set_title("Category-wise Sales")
+axes[1, 0].set_ylabel("Sales (thousand Rs.)")
+axes[1, 0].tick_params(axis="x", rotation=20)
+axes[1, 0].legend()
+axes[1, 0].grid(axis="y", alpha=0.3)
+
+# 4. Order-value distribution.
+axes[1, 1].hist(order_values, bins=12, edgecolor="black", label="Orders")
+axes[1, 1].set_title("Order Value Distribution")
+axes[1, 1].set_xlabel("Order value (Rs.)")
+axes[1, 1].set_ylabel("Number of orders")
+axes[1, 1].legend()
+axes[1, 1].grid(axis="y", alpha=0.3)
+
+fig.tight_layout(rect=[0, 0, 1, 0.95])
+fig.savefig("dashboard.png", dpi=300)
+plt.show()
+print("Saved dashboard.png")
