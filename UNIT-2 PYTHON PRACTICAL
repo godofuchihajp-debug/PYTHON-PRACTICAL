@@ -1,0 +1,118 @@
+2.1 Modular Retail Inventory & Billing System :-
+
+
+from billing_utils import print_invoice
+import math
+from datetime import datetime
+
+inventory = {
+    "P01": {"name": "Notebook", "price": 80.0, "stock": 30, "category": "Stationery"},
+    "P02": {"name": "Pen Pack", "price": 120.0, "stock": 20, "category": "Stationery"},
+    "P03": {"name": "USB Drive", "price": 550.0, "stock": 10, "category": "Electronics"},
+    "P04": {"name": "Mouse", "price": 700.0, "stock": 8, "category": "Electronics"}
+}
+promotional_categories = {"Electronics", "Books"}
+cart = []
+
+while True:
+    print("\\nInventory:")
+    for code, item in inventory.items():
+        print(code, item["name"], "Rs.", item["price"], "Stock:", item["stock"])
+    code = input("Product code (or DONE): ").upper()
+    if code == "DONE":
+        break
+    if code not in inventory:
+        print("Unknown product.")
+        continue
+    try:
+        qty = int(input("Quantity: "))
+        if qty <= 0 or qty > inventory[code]["stock"]:
+            print("Invalid quantity/insufficient stock.")
+            continue
+    except ValueError:
+        print("Enter a whole number.")
+        continue
+    inventory[code]["stock"] -= qty
+    cart.append((code, qty))
+
+if cart:
+    purchased_categories = {inventory[c]["category"] for c, q in cart}
+    print("Promotional category match:",
+          purchased_categories & promotional_categories)
+    print_invoice(cart, inventory)
+else:
+    print("Cart is empty.")
+
+
+
+
+
+
+2.2 Functional Data Pipeline & Recursive Toolkit :-
+
+# Name: YOUR NAME | Roll No: YOUR ROLL NO | Unit: 2 | Q: 2.2
+operations = 0  # global operation counter
+
+def fib(n):
+    if n <= 1:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+def factorial(n):
+    if n < 0:
+        raise ValueError("Factorial is undefined for negative numbers.")
+    return 1 if n <= 1 else n * factorial(n - 1)
+
+def recursive_sum(values):
+    return 0 if not values else values[0] + recursive_sum(values[1:])
+
+def binary_search(values, target, low=0, high=None):
+    if high is None:
+        high = len(values) - 1
+    if low > high:
+        return -1
+    mid = (low + high) // 2
+    if values[mid] == target:
+        return mid
+    if target < values[mid]:
+        return binary_search(values, target, low, mid - 1)
+    return binary_search(values, target, mid + 1, high)
+
+def tracked_add(a, b=0, *, label="addition"):
+    global operations
+    operations += 1
+    print("Operation:", label)
+    return a + b
+
+def scope_demo():
+    local_message = "This variable exists only inside scope_demo"
+    print(local_message, "| global operations =", operations)
+
+while True:
+    print("\\n1.Fibonacci 2.Factorial 3.List sum/search 4.Pipeline 5.Scope/demo 0.Exit")
+    choice = input("Choice: ")
+    if choice == "0":
+        break
+    elif choice == "1":
+        n = int(input("How many terms? "))
+        print([fib(i) for i in range(max(0, n))])
+    elif choice == "2":
+        print("Factorial:", factorial(int(input("n: "))))
+    elif choice == "3":
+        data = sorted(map(int, input("Enter integers separated by spaces: ").split()))
+        print("Recursive sum:", recursive_sum(data))
+        target = int(input("Search value: "))
+        print("Sorted list:", data, "| Index:", binary_search(data, target))
+    elif choice == "4":
+        data = list(map(float, input("Enter numbers: ").split()))
+        clean = list(filter(lambda x: x >= 0, data))
+        evens = list(filter(lambda x: x % 2 == 0, clean))
+        transformed = list(map(lambda x: round((x * 0.90) ** 2, 2), evens))
+        print("Clean:", clean, "Evens:", evens, "Discounted then squared:", transformed)
+    elif choice == "5":
+        print("Default argument:", tracked_add(10))
+        print("Keyword arguments:", tracked_add(b=7, a=5, label="keyword call"))
+        scope_demo()
+        print("Total operations:", operations)
+    else:
+        print("Invalid choice.")
